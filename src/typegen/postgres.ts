@@ -60,6 +60,13 @@ const toPascalCase = (value: string): string =>
     .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
     .join("");
 
+const toDbInterfaceName = (value: string): string =>
+  value
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
+    .join("");
+
 const toPropertyName = (value: string): string => {
   if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(value)) {
     return value;
@@ -149,7 +156,7 @@ export const ensurePostgresTypesFile = async (
   options: EnsurePostgresTypesFileOptions
 ): Promise<{ generated: boolean; outputPath: string }> => {
   const schema = options.schema ?? DEFAULT_SCHEMA;
-  const dbInterfaceName = toPascalCase(options.dbInterfaceName ?? DEFAULT_DB_INTERFACE_NAME);
+  const dbInterfaceName = toDbInterfaceName(options.dbInterfaceName ?? DEFAULT_DB_INTERFACE_NAME);
   const resolvedDbInterfaceName = dbInterfaceName || DEFAULT_DB_INTERFACE_NAME;
   const outputPath = path.resolve(process.cwd(), options.outputPath ?? DEFAULT_OUTPUT_PATH);
   const fileMissing = await isMissingFile(outputPath);
