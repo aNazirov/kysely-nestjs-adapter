@@ -12,8 +12,20 @@ The library provides two bootstrap paths:
 ```bash
 npm i kysely-nest-adapter
 npm i @nestjs/common @nestjs/core kysely reflect-metadata
-npm i knex kysely-knex pg
 ```
+
+### Peer dependencies
+
+Required in host project:
+
+```bash
+npm i @nestjs/common @nestjs/core kysely reflect-metadata
+```
+
+Optional by source:
+
+- `source: "config"` (`dialect: "pg"`): `npm i pg`
+- `source: "knex"`: `npm i knex kysely-knex`
 
 ## Scenario 1: Existing Knex -> Kysely
 

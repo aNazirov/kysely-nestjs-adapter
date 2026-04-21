@@ -2,7 +2,6 @@ import "reflect-metadata";
 
 import { Test } from "@nestjs/testing";
 import { Kysely } from "kysely";
-import knexFactory from "knex";
 
 import { DEFAULT_KYSELY_TOKEN, getKyselyToken } from "../src/constants";
 import * as kyselyFactory from "../src/kysely.factory";
@@ -33,24 +32,14 @@ describe("KyselyModule", () => {
   });
 
   it("resolves named token through forRootAsync", async () => {
-    const knex = knexFactory({
-      client: "pg",
-      connection: {
-        host: "localhost",
-        port: 5432,
-        user: "postgres",
-        password: "postgres",
-        database: "test_db"
-      }
-    });
-
     const testingModule = await Test.createTestingModule({
       imports: [
         KyselyModule.forRootAsync<TestDb>({
           name: "analytics",
           useFactory: () => ({
-            source: "knex",
-            knex
+            source: "config",
+            dialect: "pg",
+            connection: "postgres://postgres:postgres@localhost:5432/test_db"
           })
         })
       ]
@@ -60,7 +49,6 @@ describe("KyselyModule", () => {
     expect(db).toBeInstanceOf(Kysely);
 
     await testingModule.close();
-    await knex.destroy();
   });
 
   it("calls destroy on module close for async knex source", async () => {
@@ -76,7 +64,7 @@ describe("KyselyModule", () => {
           name: "reporting",
           useFactory: () => ({
             source: "knex",
-            knex: {} as ReturnType<typeof knexFactory>
+            knex: {} as never
           })
         })
       ]
