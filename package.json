@@ -1,7 +1,7 @@
 {
   "name": "kysely-nest-adapter",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "description": "NestJS adapter to bootstrap Kysely from Knex or Postgres config.",
   "license": "UNLICENSED",
   "main": "./dist/index.js",
