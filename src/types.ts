@@ -33,6 +33,11 @@ export interface KyselyTypeGenerationOptions {
    */
   readonly schema?: string;
   /**
+   * Generate one file per schema for selected Postgres schemas.
+   * When set, takes precedence over `schema`.
+   */
+  readonly schemas?: readonly string[];
+  /**
    * Throw startup error when generation fails instead of warning and continuing.
    *
    * @default false

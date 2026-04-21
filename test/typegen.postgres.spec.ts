@@ -2,7 +2,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { ensurePostgresTypesFile } from "../src/typegen/postgres";
+import { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "../src/typegen/postgres";
 
 jest.mock("pg", () => ({
   Pool: jest.fn().mockImplementation(() => ({
@@ -39,5 +39,26 @@ describe("ensurePostgresTypesFile interface naming", () => {
 
     const content = await readFile(outputPath, "utf8");
     expect(content).toContain("export interface WorkflowDb {}");
+  });
+
+  it("generates one file per schema when schemas are provided", async () => {
+    const tempDir = await mkdtemp(path.join(os.tmpdir(), "kysely-nest-adapter-"));
+    const outputPath = path.join(tempDir, "types.generated.ts");
+
+    const results = await ensurePostgresTypesFiles({
+      connection: "postgres://postgres:postgres@localhost:5432/test_db",
+      outputPath,
+      schemas: ["workflow", "archive"]
+    });
+
+    expect(results).toHaveLength(3);
+    const workflowContent = await readFile(path.join(tempDir, "workflow-types.generated.ts"), "utf8");
+    const archiveContent = await readFile(path.join(tempDir, "archive-types.generated.ts"), "utf8");
+    const combinedContent = await readFile(outputPath, "utf8");
+    expect(workflowContent).toContain("export interface WorkflowDB {}");
+    expect(archiveContent).toContain("export interface ArchiveDB {}");
+    expect(combinedContent).toContain('import type { DB as Schema1DB } from "./workflow-types.generated";');
+    expect(combinedContent).toContain('import type { DB as Schema2DB } from "./archive-types.generated";');
+    expect(combinedContent).toContain('export type DB = PrefixSchemaTables<Schema1DB, "workflow"> & PrefixSchemaTables<Schema2DB, "archive">;');
   });
 });

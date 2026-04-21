@@ -109,7 +109,8 @@ KyselyModule.forRoot({
     enabled: true,
     outputPath: "src/db/types.generated.ts", // optional
     dbInterfaceName: "DB", // optional
-    schema: "public", // optional
+    schema: "public", // optional single schema
+    schemas: ["workflow", "archive"], // optional multi-schema (separate files)
     failOnError: false // optional: continue app startup on generation errors
   }
 });
@@ -121,6 +122,13 @@ the generated interface name as `<PascalName>DB` (for example `WorkflowDB`) unle
 
 If `defaultSchema` is not provided, runtime queries fall back to `typeGeneration.schema`
 when present.
+
+When `typeGeneration.schemas` is set, generator creates one file per schema:
+- `outputPath: "src/db/types.generated.ts"` + `schemas: ["workflow", "archive"]`
+- generates:
+  - `src/db/types.generated.ts` (combined DB type for all selected schemas)
+  - `src/db/workflow-types.generated.ts`
+  - `src/db/archive-types.generated.ts`
 
 Then wire generated type into module registration:
 
@@ -150,6 +158,7 @@ You can also generate the file manually (or in CI):
 ```bash
 npm run build
 npm run generate-types -- --connection "$DATABASE_URL" --output src/db/types.generated.ts
+npm run generate-types -- --connection "$DATABASE_URL" --output src/db/types.generated.ts --schemas workflow,archive
 ```
 
 or with env fallback:

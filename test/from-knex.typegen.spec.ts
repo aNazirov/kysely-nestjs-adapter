@@ -2,13 +2,19 @@ import type { Knex } from "knex";
 import knexFactory from "knex";
 
 import { createKyselyFromKnexDialect } from "../src/dialects/from-knex";
-import { ensurePostgresTypesFile } from "../src/typegen";
+import { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "../src/typegen";
 
 jest.mock("../src/typegen", () => ({
   ensurePostgresTypesFile: jest.fn().mockResolvedValue({
     generated: true,
     outputPath: "src/db/types.generated.ts"
-  })
+  }),
+  ensurePostgresTypesFiles: jest.fn().mockResolvedValue([
+    {
+      generated: true,
+      outputPath: "src/db/workflow-types.generated.ts"
+    }
+  ])
 }));
 
 describe("createKyselyFromKnexDialect type generation", () => {
@@ -59,5 +65,29 @@ describe("createKyselyFromKnexDialect type generation", () => {
         }
       })
     ).rejects.toThrow("DB type generation skipped: knex connection is not configured.");
+  });
+
+  it("runs multi-schema generation when schemas are provided", async () => {
+    const knex = knexFactory({
+      client: "pg",
+      connection: "postgres://postgres:postgres@localhost:5432/test_db"
+    });
+
+    const db = await createKyselyFromKnexDialect(knex, {
+      typeGeneration: {
+        enabled: true,
+        schemas: ["workflow", "public"]
+      }
+    });
+
+    expect(db).toBeDefined();
+    expect(ensurePostgresTypesFiles).toHaveBeenCalledWith(
+      expect.objectContaining({
+        schemas: ["workflow", "public"]
+      })
+    );
+    expect(ensurePostgresTypesFile).not.toHaveBeenCalled();
+    await db.destroy();
+    await knex.destroy();
   });
 });
