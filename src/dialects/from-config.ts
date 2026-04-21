@@ -55,9 +55,16 @@ export const createKyselyFromConfigDialect = async <DB extends KyselyDatabaseSha
     typeof options.connection === "string" ? { connectionString: options.connection } : options.connection
   );
 
-  return new Kysely<DB>({
+  const db = new Kysely<DB>({
     dialect: new PostgresDialect({
       pool: pool as never
     })
   });
+
+  const runtimeSchema = options.defaultSchema ?? options.typeGeneration?.schema;
+  if (!runtimeSchema) {
+    return db;
+  }
+
+  return db.withSchema(runtimeSchema) as unknown as Kysely<DB>;
 };

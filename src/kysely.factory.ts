@@ -39,10 +39,12 @@ export const createKyselyFromOptions = async <DB extends KyselyDatabaseShape>(
   const resolvedDbInterfaceName =
     options.typeGeneration?.dbInterfaceName ??
     (options.name ? `${toPascalCase(options.name) || "DB"}DB` : undefined);
+  const resolvedDefaultSchema = options.defaultSchema ?? options.typeGeneration?.schema;
 
   if (options.source === "knex") {
     const knexOptions = {
       ...(options.subDialect ? { subDialect: options.subDialect } : {}),
+      ...(resolvedDefaultSchema ? { defaultSchema: resolvedDefaultSchema } : {}),
       ...(options.typeGeneration
         ? {
             typeGeneration: {
@@ -60,6 +62,7 @@ export const createKyselyFromOptions = async <DB extends KyselyDatabaseShape>(
   return createKyselyFromConfig<DB>({
     dialect: options.dialect,
     connection: options.connection,
+    ...(resolvedDefaultSchema ? { defaultSchema: resolvedDefaultSchema } : {}),
     ...("typeGeneration" in options && options.typeGeneration
       ? {
           typeGeneration: {

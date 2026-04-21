@@ -70,10 +70,17 @@ export const createKyselyFromKnexDialect = async <DB extends KyselyDatabaseShape
   }
 
   const { KyselyKnexDialect, PGColdDialect } = loadKyselyKnex();
-  return new Kysely<DB>({
+  const db = new Kysely<DB>({
     dialect: new KyselyKnexDialect({
       knex,
       kyselySubDialect: new PGColdDialect()
     }) as never
   });
+
+  const runtimeSchema = options.defaultSchema ?? options.typeGeneration?.schema;
+  if (!runtimeSchema) {
+    return db;
+  }
+
+  return db.withSchema(runtimeSchema) as unknown as Kysely<DB>;
 };

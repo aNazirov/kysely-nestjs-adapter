@@ -46,6 +46,19 @@ describe("createKyselyFromConfigDialect", () => {
     expect(db).toBeInstanceOf(Kysely);
     expect(ensurePostgresTypesFile).not.toHaveBeenCalled();
   });
+
+  it("applies runtime default schema when provided", async () => {
+    const withSchemaSpy = jest.spyOn(Kysely.prototype, "withSchema");
+
+    const db = await createKyselyFromConfigDialect({
+      dialect: "pg",
+      connection: "postgres://postgres:postgres@localhost:5432/test_db",
+      defaultSchema: "workflow"
+    });
+
+    expect(db).toBeInstanceOf(Kysely);
+    expect(withSchemaSpy).toHaveBeenCalledWith("workflow");
+  });
 });
 
 describe("createKyselyFromConfig", () => {

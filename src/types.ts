@@ -43,6 +43,11 @@ export interface KyselyTypeGenerationOptions {
 export interface KyselyModuleBaseOptions {
   readonly name?: string;
   readonly isGlobal?: boolean;
+  /**
+   * Runtime default schema used by Kysely query builders.
+   * Applied automatically so tables resolve without per-query `withSchema(...)`.
+   */
+  readonly defaultSchema?: string;
 }
 
 export interface KyselyKnexSourceOptions extends KyselyModuleBaseOptions {
@@ -79,11 +84,13 @@ export interface KyselyFromKnexOptions {
    * Knex -> Kysely translation uses `kysely-knex` sub-dialects.
    */
   readonly subDialect?: SupportedKnexSubDialect;
+  readonly defaultSchema?: string;
   readonly typeGeneration?: KyselyTypeGenerationOptions;
 }
 
 export interface KyselyFromConfigOptions {
   readonly dialect: SupportedConfigDialect;
   readonly connection: string | PoolConfig;
+  readonly defaultSchema?: string;
   readonly typeGeneration?: KyselyTypeGenerationOptions;
 }

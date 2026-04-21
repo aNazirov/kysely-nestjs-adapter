@@ -68,4 +68,49 @@ describe("createKyselyFromOptions type generation naming", () => {
       })
     );
   });
+
+  it("forwards explicit defaultSchema to dialect options", async () => {
+    const fakeDb = { destroy: jest.fn() } as unknown as Kysely<KyselyDatabaseShape>;
+    const dialectFactory = jest.fn<Promise<Kysely<KyselyDatabaseShape>>, [KyselyFromConfigOptions]>(
+      async () => fakeDb
+    );
+    configDialectRegistry.pg = dialectFactory as typeof configDialectRegistry.pg;
+
+    await createKyselyFromOptions({
+      source: "config",
+      dialect: "pg",
+      connection: "postgres://postgres:postgres@localhost:5432/test_db",
+      defaultSchema: "workflow"
+    });
+
+    expect(dialectFactory).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultSchema: "workflow"
+      })
+    );
+  });
+
+  it("falls back to typeGeneration schema as defaultSchema", async () => {
+    const fakeDb = { destroy: jest.fn() } as unknown as Kysely<KyselyDatabaseShape>;
+    const dialectFactory = jest.fn<Promise<Kysely<KyselyDatabaseShape>>, [KyselyFromConfigOptions]>(
+      async () => fakeDb
+    );
+    configDialectRegistry.pg = dialectFactory as typeof configDialectRegistry.pg;
+
+    await createKyselyFromOptions({
+      source: "config",
+      dialect: "pg",
+      connection: "postgres://postgres:postgres@localhost:5432/test_db",
+      typeGeneration: {
+        enabled: true,
+        schema: "workflow"
+      }
+    });
+
+    expect(dialectFactory).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultSchema: "workflow"
+      })
+    );
+  });
 });

@@ -86,7 +86,8 @@ import { KyselyModule } from "kysely-nest-adapter";
     KyselyModule.forRoot({
       source: "config",
       dialect: "pg",
-      connection: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/app"
+      connection: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/app",
+      defaultSchema: "workflow" // optional runtime default schema
     })
   ]
 })
@@ -103,6 +104,7 @@ KyselyModule.forRoot({
   source: "config",
   dialect: "pg",
   connection: process.env.DATABASE_URL!,
+  defaultSchema: "workflow", // optional runtime default schema
   typeGeneration: {
     enabled: true,
     outputPath: "src/db/types.generated.ts", // optional
@@ -116,6 +118,9 @@ KyselyModule.forRoot({
 When module `name` is provided (for example `name: "workflow"`), the adapter auto-derives
 the generated interface name as `<PascalName>DB` (for example `WorkflowDB`) unless
 `typeGeneration.dbInterfaceName` is explicitly set.
+
+If `defaultSchema` is not provided, runtime queries fall back to `typeGeneration.schema`
+when present.
 
 Then wire generated type into module registration:
 
