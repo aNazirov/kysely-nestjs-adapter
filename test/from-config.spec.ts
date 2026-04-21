@@ -4,19 +4,13 @@ import { Kysely } from "kysely";
 
 import { createKyselyFromConfigDialect } from "../src/dialects/from-config";
 import { createKyselyFromConfig } from "../src/kysely.factory";
-import { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "../src/typegen";
+import { ensurePostgresTypesFile } from "../src/typegen";
 
 jest.mock("../src/typegen", () => ({
   ensurePostgresTypesFile: jest.fn().mockResolvedValue({
     generated: true,
     outputPath: "src/db/types.generated.ts"
-  }),
-  ensurePostgresTypesFiles: jest.fn().mockResolvedValue([
-    {
-      generated: true,
-      outputPath: "src/db/workflow-types.generated.ts"
-    }
-  ])
+  })
 }));
 
 jest.mock("pg", () => ({
@@ -66,7 +60,7 @@ describe("createKyselyFromConfigDialect", () => {
     expect(withSchemaSpy).toHaveBeenCalledWith("workflow");
   });
 
-  it("runs multi-schema generation when schemas are provided", async () => {
+  it("runs multi-schema generation by passing schemas to ensurePostgresTypesFile", async () => {
     const db = await createKyselyFromConfigDialect({
       dialect: "pg",
       connection: "postgres://postgres:postgres@localhost:5432/test_db",
@@ -77,12 +71,12 @@ describe("createKyselyFromConfigDialect", () => {
     });
 
     expect(db).toBeInstanceOf(Kysely);
-    expect(ensurePostgresTypesFiles).toHaveBeenCalledWith(
+    expect(ensurePostgresTypesFile).toHaveBeenCalledWith(
       expect.objectContaining({
         schemas: ["workflow", "public"]
       })
     );
-    expect(ensurePostgresTypesFile).not.toHaveBeenCalled();
+    expect(ensurePostgresTypesFile).toHaveBeenCalledTimes(1);
   });
 });
 

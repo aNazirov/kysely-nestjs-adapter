@@ -2,7 +2,7 @@
 
 import process from "node:process";
 
-import { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "../typegen";
+import { ensurePostgresTypesFile } from "../typegen";
 
 type ParsedArgs = {
   readonly connection?: string;
@@ -11,7 +11,7 @@ type ParsedArgs = {
   readonly schemas?: readonly string[];
 };
 
-const HELP_TEXT = `Generate Kysely DB types from Postgres schema.
+const HELP_TEXT = `Generate Kysely DB types from Postgres schema using kysely-codegen.
 
 Usage:
   kysely-nest-generate-types --connection <url> [--output <path>] [--schema <name>]
@@ -80,21 +80,15 @@ const run = async (): Promise<void> => {
     throw new Error('Missing connection string. Use "--connection" or set DATABASE_URL.');
   }
 
-  const generationOptions = {
+  const result = await ensurePostgresTypesFile({
     connection,
     ...(args.outputPath ? { outputPath: args.outputPath } : {}),
     ...(args.schema ? { schema: args.schema } : {}),
     ...(args.schemas && args.schemas.length > 0 ? { schemas: args.schemas } : {})
-  };
-  const results =
-    args.schemas && args.schemas.length > 0
-      ? await ensurePostgresTypesFiles(generationOptions)
-      : [await ensurePostgresTypesFile(generationOptions)];
+  });
 
-  for (const result of results) {
-    const action = result.generated ? "Generated" : "Skipped";
-    console.log(`[kysely-nest-adapter] ${action} DB types at ${result.outputPath}`);
-  }
+  const action = result.generated ? "Generated" : "Skipped (file already exists)";
+  console.log(`[kysely-nest-adapter] ${action} DB types at ${result.outputPath}`);
 };
 
 run().catch((error: unknown) => {

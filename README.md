@@ -27,6 +27,12 @@ Optional by source:
 - `source: "config"` (`dialect: "pg"`): `npm i pg`
 - `source: "knex"`: `npm i knex kysely-knex`
 
+For DB type generation (`typeGeneration.enabled: true` or CLI):
+
+```bash
+npm i --save-dev kysely-codegen
+```
+
 ## Scenario 1: Existing Knex -> Kysely
 
 This flow always uses the official `kysely-knex` adapter under the hood.
@@ -96,6 +102,13 @@ export class AppModule {}
 
 ### Auto-generate DB types on startup
 
+Type generation is powered by [`kysely-codegen`](https://github.com/RobinBlomberg/kysely-codegen).
+Install it as a dev dependency before enabling this feature:
+
+```bash
+npm i --save-dev kysely-codegen
+```
+
 For `source: "config"` + `dialect: "pg"`, you can enable schema introspection to generate
 `DB` typings if the target file does not exist yet.
 
@@ -109,8 +122,8 @@ KyselyModule.forRoot({
     enabled: true,
     outputPath: "src/db/types.generated.ts", // optional
     dbInterfaceName: "DB", // optional
-    schema: "public", // optional single schema
-    schemas: ["workflow", "archive"], // optional multi-schema (separate files)
+    schema: "workflow", // optional: generate types for a single schema (flat table names)
+    schemas: ["workflow", "archive"], // optional: generate types for multiple schemas
     failOnError: false // optional: continue app startup on generation errors
   }
 });
@@ -123,17 +136,37 @@ the generated interface name as `<PascalName>DB` (for example `WorkflowDB`) unle
 If `defaultSchema` is not provided, runtime queries fall back to `typeGeneration.schema`
 when present.
 
-When `typeGeneration.schemas` is set, generator creates one file per schema:
-- `outputPath: "src/db/types.generated.ts"` + `schemas: ["workflow", "archive"]`
-- generates:
-  - `src/db/types.generated.ts` (combined DB type for all selected schemas)
-  - `src/db/workflow-types.generated.ts`
-  - `src/db/archive-types.generated.ts`
+#### Single schema
 
-Combined `DB` file contains flat keys in `schema.table` format, so one Kysely instance
-can type-check queries across selected schemas.
+`schema: "workflow"` generates a single file with flat table names:
 
-Then wire generated type into module registration:
+```ts
+export interface DB {
+  documents: DocumentsTable;
+  // ...
+}
+```
+
+#### Multi-schema
+
+`schemas: ["workflow", "archive"]` generates a single combined file where tables are keyed
+as `"schema.table"`:
+
+```ts
+export interface DB {
+  "workflow.documents": WorkflowDocumentsTable;
+  "archive.records": ArchiveRecordsTable;
+  // ...
+}
+```
+
+Query with fully-qualified names:
+
+```ts
+db.selectFrom("workflow.documents").selectAll().execute();
+```
+
+#### Wiring the generated type
 
 ```ts
 import { KyselyModule } from "kysely-nest-adapter";
@@ -146,13 +179,12 @@ KyselyModule.forRoot<DB>({
 });
 ```
 
-Generated file includes:
+Generation runs once on startup when the output file is absent. If generation fails and
+`failOnError` is `false`, the adapter logs a warning and continues startup.
 
-- `DB` interface with all tables from selected schema
-- per-table interfaces
-- `Generated<T>` marker for identity/serial-like columns
-
-If generation fails and `failOnError` is `false`, adapter logs warning and keeps startup going.
+> **Migration note (v0.4.0):** If you used an earlier version, delete your old
+> `*.generated.ts` file and let the adapter regenerate it. The output format has changed
+> (kysely-codegen produces richer types including `Timestamp`, `Numeric`, and enum support).
 
 ### CLI generation
 
@@ -161,6 +193,7 @@ You can also generate the file manually (or in CI):
 ```bash
 npm run build
 npm run generate-types -- --connection "$DATABASE_URL" --output src/db/types.generated.ts
+npm run generate-types -- --connection "$DATABASE_URL" --output src/db/types.generated.ts --schema workflow
 npm run generate-types -- --connection "$DATABASE_URL" --output src/db/types.generated.ts --schemas workflow,archive
 ```
 

@@ -28,13 +28,17 @@ export interface KyselyTypeGenerationOptions {
   readonly dbInterfaceName?: string;
   /**
    * Postgres schema name used for introspection.
+   * Tables are generated with flat names (no schema prefix) in the output.
+   * Requires `kysely-codegen` to be installed as a dev dependency.
    *
    * @default "public"
    */
   readonly schema?: string;
   /**
-   * Generate one file per schema for selected Postgres schemas.
+   * Postgres schemas to include in a single combined types file.
+   * Tables from each schema are keyed as `"schema.table"` in the generated `DB` interface.
    * When set, takes precedence over `schema`.
+   * Requires `kysely-codegen` to be installed as a dev dependency.
    */
   readonly schemas?: readonly string[];
   /**

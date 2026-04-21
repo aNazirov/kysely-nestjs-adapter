@@ -2,7 +2,7 @@ import { Kysely } from "kysely";
 import type { Knex } from "knex";
 import type { PoolConfig } from "pg";
 
-import { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "../typegen";
+import { ensurePostgresTypesFile } from "../typegen";
 import type { KyselyDatabaseShape, KyselyFromKnexOptions } from "../types";
 
 type KyselyKnexExports = {
@@ -50,22 +50,15 @@ export const createKyselyFromKnexDialect = async <DB extends KyselyDatabaseShape
       console.warn(message);
     } else {
       try {
-        const generationOptions = {
+        const result = await ensurePostgresTypesFile({
           connection,
           ...(typeGeneration?.outputPath ? { outputPath: typeGeneration.outputPath } : {}),
           ...(typeGeneration?.dbInterfaceName ? { dbInterfaceName: typeGeneration.dbInterfaceName } : {}),
           ...(typeGeneration?.schema ? { schema: typeGeneration.schema } : {}),
           ...(typeGeneration?.schemas ? { schemas: typeGeneration.schemas } : {})
-        };
-        const results =
-          typeGeneration?.schemas && typeGeneration.schemas.length > 0
-            ? await ensurePostgresTypesFiles(generationOptions)
-            : [await ensurePostgresTypesFile(generationOptions)];
+        });
 
-        for (const result of results) {
-          if (!result.generated) {
-            continue;
-          }
+        if (result.generated) {
           console.info(`[kysely-nest-adapter] Generated DB types at ${result.outputPath}`);
         }
       } catch (error) {

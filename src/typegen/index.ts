@@ -1,2 +1,2 @@
-export { ensurePostgresTypesFile, ensurePostgresTypesFiles } from "./postgres";
-export type { EnsurePostgresTypesFileOptions } from "./postgres";
+export { ensurePostgresTypesFile } from "./postgres";
+export type { EnsurePostgresTypesFileOptions, EnsurePostgresTypesResult } from "./postgres";
