@@ -10,6 +10,13 @@ import type {
   KyselyModuleOptions
 } from "./types";
 
+const toPascalCase = (value: string): string =>
+  value
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1).toLowerCase()}`)
+    .join("");
+
 export const createKyselyFromKnex = async <DB extends KyselyDatabaseShape>(
   knex: Knex,
   options: KyselyFromKnexOptions = {}
@@ -29,10 +36,21 @@ export const createKyselyFromConfig = async <DB extends KyselyDatabaseShape>(
 export const createKyselyFromOptions = async <DB extends KyselyDatabaseShape>(
   options: KyselyModuleOptions
 ): Promise<Kysely<DB>> => {
+  const resolvedDbInterfaceName =
+    options.typeGeneration?.dbInterfaceName ??
+    (options.name ? `${toPascalCase(options.name) || "DB"}DB` : undefined);
+
   if (options.source === "knex") {
     const knexOptions = {
       ...(options.subDialect ? { subDialect: options.subDialect } : {}),
-      ...(options.typeGeneration ? { typeGeneration: options.typeGeneration } : {})
+      ...(options.typeGeneration
+        ? {
+            typeGeneration: {
+              ...options.typeGeneration,
+              ...(resolvedDbInterfaceName ? { dbInterfaceName: resolvedDbInterfaceName } : {})
+            }
+          }
+        : {})
     };
     return createKyselyFromKnex<DB>(options.knex, {
       ...knexOptions
@@ -43,7 +61,12 @@ export const createKyselyFromOptions = async <DB extends KyselyDatabaseShape>(
     dialect: options.dialect,
     connection: options.connection,
     ...("typeGeneration" in options && options.typeGeneration
-      ? { typeGeneration: options.typeGeneration }
+      ? {
+          typeGeneration: {
+            ...options.typeGeneration,
+            ...(resolvedDbInterfaceName ? { dbInterfaceName: resolvedDbInterfaceName } : {})
+          }
+        }
       : {})
   });
 };

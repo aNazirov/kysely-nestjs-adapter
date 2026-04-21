@@ -53,6 +53,7 @@ export const createKyselyFromKnexDialect = async <DB extends KyselyDatabaseShape
         const result = await ensurePostgresTypesFile({
           connection,
           ...(typeGeneration?.outputPath ? { outputPath: typeGeneration.outputPath } : {}),
+          ...(typeGeneration?.dbInterfaceName ? { dbInterfaceName: typeGeneration.dbInterfaceName } : {}),
           ...(typeGeneration?.schema ? { schema: typeGeneration.schema } : {})
         });
 

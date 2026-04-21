@@ -21,6 +21,12 @@ export interface KyselyTypeGenerationOptions {
    */
   readonly outputPath?: string;
   /**
+   * Interface name for the generated database shape.
+   * If omitted, defaults to `DB`.
+   * When module `name` is set, adapter auto-derives `<PascalName>DB`.
+   */
+  readonly dbInterfaceName?: string;
+  /**
    * Postgres schema name used for introspection.
    *
    * @default "public"

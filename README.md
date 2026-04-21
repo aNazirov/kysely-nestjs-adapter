@@ -106,11 +106,16 @@ KyselyModule.forRoot({
   typeGeneration: {
     enabled: true,
     outputPath: "src/db/types.generated.ts", // optional
+    dbInterfaceName: "DB", // optional
     schema: "public", // optional
     failOnError: false // optional: continue app startup on generation errors
   }
 });
 ```
+
+When module `name` is provided (for example `name: "workflow"`), the adapter auto-derives
+the generated interface name as `<PascalName>DB` (for example `WorkflowDB`) unless
+`typeGeneration.dbInterfaceName` is explicitly set.
 
 Then wire generated type into module registration:
 

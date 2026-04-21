@@ -34,6 +34,7 @@ export const createKyselyFromConfigDialect = async <DB extends KyselyDatabaseSha
       const result = await ensurePostgresTypesFile({
         connection: options.connection,
         ...(typeGeneration?.outputPath ? { outputPath: typeGeneration.outputPath } : {}),
+        ...(typeGeneration?.dbInterfaceName ? { dbInterfaceName: typeGeneration.dbInterfaceName } : {}),
         ...(typeGeneration?.schema ? { schema: typeGeneration.schema } : {})
       });
 
