@@ -59,9 +59,7 @@ export interface KyselyConfigSourceOptions extends KyselyModuleBaseOptions {
 
 export type KyselyModuleOptions = KyselyKnexSourceOptions | KyselyConfigSourceOptions;
 
-export interface KyselyModuleAsyncOptions<
-  DB extends KyselyDatabaseShape = KyselyDatabaseShape
-> extends Pick<ModuleMetadata, "imports"> {
+export interface KyselyModuleAsyncOptions extends Pick<ModuleMetadata, "imports"> {
   readonly name?: string;
   readonly isGlobal?: boolean;
   readonly inject?: readonly InjectionToken[];

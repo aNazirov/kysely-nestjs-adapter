@@ -38,7 +38,6 @@ export const createKyselyFromConfigDialect = async <DB extends KyselyDatabaseSha
       });
 
       if (result.generated) {
-        // eslint-disable-next-line no-console
         console.info(`[kysely-nest-adapter] Generated DB types at ${result.outputPath}`);
       }
     } catch (error) {
@@ -46,7 +45,6 @@ export const createKyselyFromConfigDialect = async <DB extends KyselyDatabaseSha
         throw error;
       }
 
-      // eslint-disable-next-line no-console
       console.warn("[kysely-nest-adapter] DB type generation failed, continuing without generated types.", error);
     }
   }

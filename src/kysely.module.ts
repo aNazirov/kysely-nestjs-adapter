@@ -26,7 +26,7 @@ export class KyselyModule {
   }
 
   public static forRootAsync<DB extends KyselyDatabaseShape = KyselyDatabaseShape>(
-    options: KyselyModuleAsyncOptions<DB>
+    options: KyselyModuleAsyncOptions
   ): DynamicModule {
     const name = options.name;
     const optionsToken = getKyselyOptionsToken(name);

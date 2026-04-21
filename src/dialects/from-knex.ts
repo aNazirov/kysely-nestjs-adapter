@@ -47,7 +47,6 @@ export const createKyselyFromKnexDialect = async <DB extends KyselyDatabaseShape
       if (typeGeneration?.failOnError ?? false) {
         throw new Error(message);
       }
-      // eslint-disable-next-line no-console
       console.warn(message);
     } else {
       try {
@@ -58,14 +57,12 @@ export const createKyselyFromKnexDialect = async <DB extends KyselyDatabaseShape
         });
 
         if (result.generated) {
-          // eslint-disable-next-line no-console
           console.info(`[kysely-nest-adapter] Generated DB types at ${result.outputPath}`);
         }
       } catch (error) {
         if (typeGeneration?.failOnError ?? false) {
           throw error;
         }
-        // eslint-disable-next-line no-console
         console.warn("[kysely-nest-adapter] DB type generation failed, continuing without generated types.", error);
       }
     }
