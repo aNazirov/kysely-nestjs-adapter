@@ -1,0 +1,10 @@
+---
+description: git commit conventions
+alwaysApply: false
+---
+
+# Commit Conventions
+
+- Use Conventional Commit prefixes (`feat`, `fix`, `test`, `docs`, `chore`).
+- Scope commits when possible (`feat(module)`, `fix(dialect)`).
+- Keep message body focused on why, not only what changed.

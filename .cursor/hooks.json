@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "type": "prompt",
+        "matcher": "rm\\s+-rf|npm\\s+publish|git\\s+push\\s+--force",
+        "prompt": "Review this command for safety. If it matches destructive patterns, return permission=ask with a brief user_message. Hook input: $ARGUMENTS",
+        "timeout": 10
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "type": "command",
+        "command": "node .cursor/hooks/eslint-fix-after-edit.mjs"
+      }
+    ]
+  }
+}

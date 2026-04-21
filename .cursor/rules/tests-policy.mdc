@@ -1,0 +1,13 @@
+---
+description: Test policy for public API
+globs: test/**/*.spec.ts
+alwaysApply: false
+---
+
+# Test Policy
+
+- Every exported factory and module path must have at least one test.
+- Cover NestJS integration with `Test.createTestingModule`.
+- Mock DB clients (`pg`, `knex`) instead of hitting real databases.
+- Verify lifecycle behavior, especially destroy/cleanup paths.
+- Keep tests deterministic and isolated.

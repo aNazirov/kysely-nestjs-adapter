@@ -1,0 +1,11 @@
+---
+description: Route wording tasks to caveman-commit and caveman-compress
+alwaysApply: false
+---
+
+# Caveman Usage
+
+- Use `caveman` as a router only.
+- For commit wording tasks, use `caveman-commit`.
+- For text compression tasks, use `caveman-compress`.
+- Do not apply caveman skills to pure code implementation tasks unless wording help was requested.

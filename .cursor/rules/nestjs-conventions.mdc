@@ -1,0 +1,13 @@
+---
+description: NestJS module and decorator conventions
+globs: src/**/*.module.ts,src/**/*.decorator.ts
+alwaysApply: false
+---
+
+# NestJS Conventions
+
+- Expose `forRoot` and `forRootAsync` on every public DynamicModule.
+- Build providers with `useFactory` and explicit DI tokens.
+- Use `getKyselyToken(name?)` for default and named instances.
+- Support optional `isGlobal` by returning `global: true` in module metadata.
+- Handle lifecycle cleanup with dedicated provider/service implementing `OnModuleDestroy`.

@@ -1,0 +1,12 @@
+---
+description: Project mission and architectural constraints
+alwaysApply: true
+---
+
+# Project Overview
+
+- Build a NestJS-oriented adapter that creates Kysely from Knex or Postgres config.
+- Keep `dependencies` empty and rely on peer dependencies for runtime packages.
+- Preserve extensibility for future dialects without editing module internals.
+- Keep public API minimal: module + decorator + standalone factories.
+- Follow requirements and guardrails in `AGENTS.md`.

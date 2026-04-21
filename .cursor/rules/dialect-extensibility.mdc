@@ -1,0 +1,13 @@
+---
+description: Extensible dialect registration patterns
+globs: src/dialects/**/*.ts
+alwaysApply: false
+---
+
+# Dialect Extensibility
+
+- Add each new dialect in a dedicated file under `src/dialects/`.
+- Register new dialect handlers in `src/dialects/index.ts`.
+- Keep module/factory orchestration stable when adding dialects.
+- Resolve optional peer dependencies lazily inside functions.
+- Throw actionable errors when an optional package is missing.

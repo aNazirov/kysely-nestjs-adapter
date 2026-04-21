@@ -1,0 +1,13 @@
+---
+description: TypeScript strictness and typing style
+globs: **/*.ts
+alwaysApply: false
+---
+
+# TypeScript Strict
+
+- Keep strict type safety; no implicit `any`.
+- Public functions and classes must declare return types.
+- Prefer `unknown` and generics over `any` in API boundaries.
+- Use `import type` for type-only imports.
+- Keep narrow unions and discriminated unions for configuration objects.
