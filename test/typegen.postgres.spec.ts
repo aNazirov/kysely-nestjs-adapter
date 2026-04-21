@@ -25,6 +25,7 @@ describe("ensurePostgresTypesFile interface naming", () => {
     const content = await readFile(outputPath, "utf8");
     expect(content).toContain("export interface WorkflowDB {}");
     expect(content).not.toContain("export interface Workflowdb {}");
+    expect(content).not.toContain('import type { Generated } from "kysely";');
   });
 
   it("converts underscore-separated name to PascalCase", async () => {
@@ -59,6 +60,7 @@ describe("ensurePostgresTypesFile interface naming", () => {
     expect(archiveContent).toContain("export interface ArchiveDB {}");
     expect(combinedContent).toContain('import type { DB as Schema1DB } from "./workflow-types.generated";');
     expect(combinedContent).toContain('import type { DB as Schema2DB } from "./archive-types.generated";');
-    expect(combinedContent).toContain('export type DB = PrefixSchemaTables<Schema1DB, "workflow"> & PrefixSchemaTables<Schema2DB, "archive">;');
+    expect(combinedContent).toContain('export interface DB {}');
+    expect(combinedContent).not.toContain("PrefixSchemaTables");
   });
 });

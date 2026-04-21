@@ -130,6 +130,9 @@ When `typeGeneration.schemas` is set, generator creates one file per schema:
   - `src/db/workflow-types.generated.ts`
   - `src/db/archive-types.generated.ts`
 
+Combined `DB` file contains flat keys in `schema.table` format, so one Kysely instance
+can type-check queries across selected schemas.
+
 Then wire generated type into module registration:
 
 ```ts
