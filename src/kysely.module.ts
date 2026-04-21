@@ -25,15 +25,18 @@ export class KyselyModule {
     };
   }
 
-  public static forRootAsync<DB extends KyselyDatabaseShape = KyselyDatabaseShape>(
-    options: KyselyModuleAsyncOptions
+  public static forRootAsync<
+    DB extends KyselyDatabaseShape = KyselyDatabaseShape,
+    FactoryArgs extends readonly unknown[] = readonly unknown[]
+  >(
+    options: KyselyModuleAsyncOptions<FactoryArgs>
   ): DynamicModule {
     const name = options.name;
     const optionsToken = getKyselyOptionsToken(name);
     const optionsProvider: Provider = {
       provide: optionsToken,
       inject: [...(options.inject ?? [])],
-      useFactory: async (...args: readonly unknown[]): Promise<KyselyModuleOptions> => {
+      useFactory: async (...args: FactoryArgs): Promise<KyselyModuleOptions> => {
         const resolvedOptions = await options.useFactory(...args);
         const resolvedName = name ?? resolvedOptions.name;
         return resolvedName ? { ...resolvedOptions, name: resolvedName } : resolvedOptions;

@@ -59,11 +59,13 @@ export interface KyselyConfigSourceOptions extends KyselyModuleBaseOptions {
 
 export type KyselyModuleOptions = KyselyKnexSourceOptions | KyselyConfigSourceOptions;
 
-export interface KyselyModuleAsyncOptions extends Pick<ModuleMetadata, "imports"> {
+export interface KyselyModuleAsyncOptions<
+  FactoryArgs extends readonly unknown[] = readonly unknown[]
+> extends Pick<ModuleMetadata, "imports"> {
   readonly name?: string;
   readonly isGlobal?: boolean;
   readonly inject?: readonly InjectionToken[];
-  readonly useFactory: (...args: readonly unknown[]) => Promise<KyselyModuleOptions> | KyselyModuleOptions;
+  readonly useFactory: (...args: FactoryArgs) => Promise<KyselyModuleOptions> | KyselyModuleOptions;
 }
 
 export interface KyselyFromKnexOptions {
